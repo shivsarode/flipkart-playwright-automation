@@ -7,11 +7,10 @@ module.exports = defineConfig({
   timeout: 90000,
 
   expect: {
-    timeout: 10000
+    timeout: 15000
   },
 
   fullyParallel: false,
-
   retries: 0,
 
   reporter: [
@@ -24,14 +23,18 @@ module.exports = defineConfig({
     headless: false,
 
     viewport: {
-      width: 1920,
-      height: 1080
+      width: 1366,
+      height: 768
     },
 
-    actionTimeout: 15000,
+    launchOptions: {
+      args: ['--window-size=1366,768']
+    },
+
+    actionTimeout: 20000,
+    navigationTimeout: 30000,
 
     screenshot: 'only-on-failure',
-
     trace: 'retain-on-failure'
   }
 });

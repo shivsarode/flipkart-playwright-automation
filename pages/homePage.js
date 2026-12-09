@@ -1,36 +1,65 @@
+
 const BasePage = require('./basePage');
 
 class HomePage extends BasePage {
   constructor(page) {
     super(page);
 
-    // \u2715 = ✕ (cross icon)
     this.loginCloseButton = page
       .getByRole('button', { name: '\u2715' })
       .or(page.getByText('\u2715'))
       .first();
 
-    // Page par 2 search inputs hain (ek readonly), isliye role-based locator use kiya
-    this.searchBox = page.getByRole('textbox', { name: 'Search for Products, Brands' });
+    this.searchBox = page.locator('input[name="q"]').first();
   }
 
   async openWebsite() {
     await this.navigate('https://www.flipkart.com');
+    await this.page.waitForLoadState('domcontentloaded');
   }
 
   async closeLoginPopup() {
     try {
-      await this.loginCloseButton.waitFor({ state: 'visible', timeout: 8000 });
-      await this.loginCloseButton.click();
+      await this.loginCloseButton.waitFor({
+        state: 'visible',
+        timeout: 5000
+      });
+
+      await this.loginCloseButton.click({
+        timeout: 5000
+      });
     } catch (error) {
-      console.log('Login popup was not displayed, continuing.');
+      // Login popup was not displayed.
     }
   }
 
   async searchProduct(productName) {
-    await this.searchBox.click();
+    await this.searchBox.waitFor({
+      state: 'visible',
+      timeout: 15000
+    });
+
     await this.searchBox.fill(productName);
-    await this.searchBox.press('Enter');
+
+    try {
+      await this.searchBox.press('Enter', {
+        timeout: 5000
+      });
+    } catch (error) {
+      const searchButton = this.page
+        .locator('button[type="submit"]')
+        .first();
+
+      await searchButton.click({
+        timeout: 10000
+      });
+    }
+
+    await this.page.waitForURL(/\/search/, {
+      timeout: 30000
+    });
+
+    await this.page.waitForLoadState('domcontentloaded');
   }
 }
 

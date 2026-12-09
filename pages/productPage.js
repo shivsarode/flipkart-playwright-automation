@@ -9,9 +9,11 @@ class ProductPage extends BasePage {
     this.addToCartButton = page
       .getByRole('button', { name: /add to cart/i })
       .or(page.getByText(/^add to cart$/i))
-      .or(page.locator(
-        '[aria-label*="add to cart" i], [data-testid*="add-to-cart" i], button:has-text("Add to cart")'
-      ))
+      .or(
+        page.locator(
+          '[aria-label*="add to cart" i], [data-testid*="add-to-cart" i], button:has-text("Add to cart")'
+        )
+      )
       .first();
 
     this.notifyMeButton = page
@@ -30,19 +32,14 @@ class ProductPage extends BasePage {
       .first();
   }
 
-  // Check actual Add to Cart availability
   async isAddToCartAvailable() {
     await this.page.waitForLoadState('domcontentloaded');
-
     await this.page.waitForTimeout(1500);
 
-    // Notify Me means product unavailable
     if (await this.notifyMeButton.isVisible().catch(() => false)) {
-      console.log('Product unavailable: Notify Me displayed');
       return false;
     }
 
-    // Check Add to Cart using fresh DOM locator
     const selectors = [
       'button:has-text("Add to cart")',
       '[role="button"]:has-text("Add to cart")',
@@ -54,31 +51,23 @@ class ProductPage extends BasePage {
       const locator = this.page.locator(selector).first();
 
       if (await locator.isVisible().catch(() => false)) {
-        console.log('Add to Cart available');
         return true;
       }
     }
 
     if (await this.addToCartButton.isVisible().catch(() => false)) {
-      console.log('Add to Cart available');
       return true;
     }
 
-    // Buy Now alone is not sufficient
     if (await this.buyNowButton.isVisible().catch(() => false)) {
-      console.log(
-        'Product skipped: Buy Now available, Add to Cart unavailable'
-      );
       return false;
     }
 
-    console.log('Product skipped: Add to Cart not found');
     await this.printCartDebugInfo();
 
     return false;
   }
 
-  // Debug information
   async printCartDebugInfo() {
     const lines = await this.page.evaluate(() => {
       const rows = [];
@@ -110,7 +99,6 @@ class ProductPage extends BasePage {
     console.log(`DEBUG elements:\n${lines.join('\n')}`);
   }
 
-  // Add product to cart
   async addProductToCart() {
     const available = await this.isAddToCartAvailable();
 
@@ -123,15 +111,14 @@ class ProductPage extends BasePage {
       timeout: 10000
     });
 
-    return await this.goingToCartButton
-      .waitFor({
-        state: 'visible',
-        timeout: 15000
-      })
-      .then(() => true);
+    await this.goingToCartButton.waitFor({
+      state: 'visible',
+      timeout: 15000
+    });
+
+    return true;
   }
 
-  // Navigate to cart
   async clickGoingToCart() {
     await this.goingToCartButton.click({
       timeout: 10000
